@@ -1,7 +1,8 @@
-"""Loopback-only web application. User images are processed in memory."""
+"""Loopback-only locally or Vercel-hosted web application. User images are processed in memory."""
 import base64
 import hashlib
 import json
+import os
 from io import BytesIO
 from threading import Lock
 
@@ -55,7 +56,10 @@ def result(name, session, x, gallery, display_size):
 
 def create_app():
     app = Flask(__name__)
-    app.config.update(MAX_CONTENT_LENGTH=MAX_BYTES, TRUSTED_HOSTS=["localhost", "127.0.0.1"])
+    config = {"MAX_CONTENT_LENGTH": MAX_BYTES}
+    if not os.environ.get("VERCEL"):
+        config["TRUSTED_HOSTS"] = ["localhost", "127.0.0.1"]
+    app.config.update(config)
     report = json.loads((MODELS / "metrics.json").read_text(encoding="utf-8"))
     for name in NAMES:
         digest = hashlib.sha256((MODELS / f"{name}.onnx").read_bytes()).hexdigest()
@@ -104,6 +108,9 @@ def create_app():
     return app
 
 
+app = create_app()
+
+
 if __name__ == "__main__":
     import argparse
     import webbrowser
@@ -127,7 +134,7 @@ if __name__ == "__main__":
         if args.open:
             webbrowser.open(address)
         raise SystemExit(0)
-    server = create_server(create_app(), host="127.0.0.1", port=args.port,
+    server = create_server(app, host="127.0.0.1", port=args.port,
                            max_request_body_size=MAX_BYTES + 1024,
                            inbuf_overflow=MAX_BYTES + 1024)
     print(f"NeuroLens is running at {address}  Press Ctrl+C to stop.", flush=True)

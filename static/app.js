@@ -262,7 +262,10 @@ async function analyze() {
   const minimumDisplay = new Promise(resolve => window.setTimeout(resolve, 500));
   try {
     const response = await fetch("/analyze", {method:"POST", body:file, headers:{"X-MRI-Request":"1"}});
-    if (!response.headers.get("content-type")?.includes("json")) throw new Error("Analysis failed. Check the local server.");
+    if (!response.headers.get("content-type")?.includes("json")) {
+      if (response.status === 413) throw new Error("Choose an image up to 4.5 MB on the hosted deployment.");
+      throw new Error("Analysis failed. Check the server connection.");
+    }
     const data = await response.json();
     if (id !== requestId) return;
     if (!response.ok) throw new Error(data.error || "Analysis failed.");

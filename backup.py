@@ -7,7 +7,7 @@ FILES = [
     "app.py", "imaging.py", "predict.py", "networks.py", "train.py",
     "prepare.py", "evaluate.py", "test_system.py", "backup.py", "README.md",
     "verify.py", "split_audit.py",
-    "Start.bat", ".gitignore", "requirements.txt", "requirements-train.txt",
+    "Start.bat", ".gitignore", ".python-version", "vercel.json", "requirements.txt", "requirements-train.txt",
     "templates/index.html", "static/app.js", "static/style.css", "static/favicon.svg",
     "models/metrics.json", "models/CNN.onnx", "models/DCN.onnx", "models/gallery.npz",
     *(f"static/samples/{i}.png" for i in range(4)),

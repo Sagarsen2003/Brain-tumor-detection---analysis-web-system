@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "app.py": {
+      "maxDuration": 60,
+      "excludeFiles": "{docs/**,data/**,uploads/**,reports/**,test_system.py,train.py,prepare.py,evaluate.py,verify.py,split_audit.py,backup.py,networks.py,requirements-train.txt,Start.bat,README.md,Brain_Tumor_Detection_System.zip}"
+    }
+  }
+}
