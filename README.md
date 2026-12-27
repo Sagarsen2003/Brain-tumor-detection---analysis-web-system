@@ -1,73 +1,230 @@
-# NeuroLens | Web-Based Brain Tumor Detection System
+<div align="center">
 
-An academic reconstruction of the lost project. The Flask app compares a CNN and a Deep Convolutional Network (DCN) on one brain MRI slice. Each network produces four class scores and a separate segmentation mask. All inference runs on the local CPU. No API key or cloud service is required.
+# 🧠 NeuroLens — Brain Tumor Detection & Analysis Web System
 
-**Educational use only.** These models have no clinical validation. Do not use them for diagnosis, screening, treatment or reassurance. Use de-identified examples only.
+**CPU-Only Multi-Task MRI Classification & Tumor Segmentation Web App Comparing CNN and DCN Models Locally**
 
-## Run on Windows
+Built with **Python 3.13**, **Flask**, **Waitress**, **ONNX Runtime**, **PyTorch**, **NumPy**, and **Pillow** — compares a shallow Convolutional Neural Network (**CNN**) and a Deep Convolutional Network (**DCN**) side-by-side on single T1 brain MRI slices, producing four-class probability scores, independent amber segmentation overlays, cosine-similarity training references, and screened benchmark analytics on local loopback (`127.0.0.1`) with zero cloud uploads or external APIs.
 
-Double-click **Start.bat**. The local server opens [http://127.0.0.1:5050](http://127.0.0.1:5050). Leave its console open. Press Ctrl+C there to stop. If the port is occupied, run `.venv\Scripts\python.exe app.py --port 5051 --open` instead.
+![Python](https://img.shields.io/badge/Python-3.13-FF9900?style=for-the-badge&logo=python&logoColor=white)
+![Web Framework](https://img.shields.io/badge/Web%20App-Flask%20%2B%20Waitress-00A8E8?style=for-the-badge&logo=flask&logoColor=white)
+![Inference](https://img.shields.io/badge/Inference-ONNX%20Runtime%20CPU-3B82F6?style=for-the-badge&logo=onnx&logoColor=white)
+![Dataset](https://img.shields.io/badge/Dataset-BRISC%202025-00B37E?style=for-the-badge)
 
-The supplied models and example images are ready to use. After restoring a backup, Start.bat creates the environment using uv if available. To set up manually with Python 3.13 from PowerShell, run these commands in the project folder.
+Developed by [Sagar Sengupta](https://github.com/Sagarsen2003)
+
+</div>
+
+> [!WARNING]
+> **Educational & Academic Use Only:** These models have **no clinical validation** and must never be used for diagnosis, screening, treatment, or medical reassurance. Use de-identified T1 MRI slices only.
+
+---
+
+## 📸 Live Web App Demos
+
+*Captured directly from the live `app.py` → `ONNX Runtime` → NeuroLens Web UI pipeline running locally on CPU (`127.0.0.1:5050`).*
+
+| DCN Analysis: Glioma (`85.9%` · Overlay) | CNN Disagreement: Meningioma (`55.6%`) | Model Comparison Dashboard (`Screened`) |
+| :---: | :---: | :---: |
+| ![DCN Glioma Analysis Demo](docs/images/demo_dcn_analysis.png) | ![CNN Disagreement Demo](docs/images/demo_cnn_analysis.png) | ![Model Comparison Dashboard Demo](docs/images/demo_model_comparison.png) |
+
+<div align="center">
+
+### 🎬 End-to-End Working Demo Walkthrough
+
+*Selecting a BRISC sample → Running dual-model CPU inference → Inspecting original vs. amber overlay → Comparing DCN vs. CNN → Viewing nearest training reference → Exploring screened benchmark curves.*
+
+![NeuroLens Live Working Demo Walkthrough](docs/images/demo_walkthrough.gif)
+
+</div>
+
+---
+
+## 📁 Project Structure
+
+- [app.py](app.py) — Loopback-only (`127.0.0.1`) Flask + Waitress web server handling in-memory image decoding, `/analyze` dual-model CPU inference, CSP/`no-store` security headers, duplicate-listener detection, and CLI launch options (`--open`, `--port`)
+- [imaging.py](imaging.py) — Shared `128 × 128` MRI preprocessing pipeline enforcing `8 MB` / `12 MP` / `64 px` limits, single-frame JPG/PNG decoding, EXIF orientation transpose + metadata stripping, and `[-1, 1]` float32 normalization
+- [predict.py](predict.py) — CPU-only `onnxruntime.InferenceSession` loader (`CPUExecutionProvider`, 3 intra-op threads) computing softmax class scores, `0.5` sigmoid (`mask >= 0`) binary masks, and L2-normalized feature embeddings
+- [networks.py](networks.py) — Multi-task PyTorch `ScanNet` architecture defining shallow **CNN** and deep **DCN** encoder-decoder networks along with the composite cross-entropy + soft Dice + BCE objective
+- [prepare.py](prepare.py) — Safe in-archive BRISC 2025 dataset builder (`data/brisc.zip` → `data/train.npz` & `data/test.npz`) deduplicating exact grayscale arrays across splits without extracting untrusted paths
+- [train.py](train.py) — Mixed-augmentation PyTorch trainer (`AdamW` + `OneCycleLR`, checkpoint resume with `--model` / `--resume`) exporting `models/CNN.onnx` and `models/DCN.onnx` at opset 17
+- [split_audit.py](split_audit.py) — Pre-evaluation leak detector computing original and horizontally mirrored `128 × 128` Pearson correlation (`≥ 0.99`) to flag training matches, test repeats, and label conflicts
+- [evaluate.py](evaluate.py) — Screened ONNX evaluation runner generating [models/metrics.json](models/metrics.json), the 256-image cosine-similarity gallery ([models/gallery.npz](models/gallery.npz)), and median-area axial test samples
+- [verify.py](verify.py) — Live end-to-end HTTP auditor sending all BRISC test JPEGs to `/analyze`, verifying exact ONNX parity, overlay alignment, mask area/centroid, gallery references, and exporting `reports/cases.csv`
+- [test_system.py](test_system.py) — `unittest` suite covering split screening, metric formulas, non-square JPEG decoding, Flask route security/headers, upload validation, and ONNX-to-metrics consistency
+- [backup.py](backup.py) — Creates and verifies a self-contained portable backup ZIP (`Brain_Tumor_Detection_System.zip`) excluding environments, caches, and full training archives
+- [Start.bat](Start.bat) — One-click Windows launcher that bootstraps a Python 3.13 `.venv` via `uv` if needed and opens NeuroLens in your default browser
+- [templates/index.html](templates/index.html), [static/app.js](static/app.js), [static/style.css](static/style.css), [static/favicon.svg](static/favicon.svg) — Responsive single-page UI featuring drag-and-drop MRI viewer, model switcher, training curves SVG, confusion matrices, and in-tab `Recent searches`
+- [models/](models/) — Ready-to-run exported ONNX weights ([CNN.onnx](models/CNN.onnx), [DCN.onnx](models/DCN.onnx)), training reference gallery ([gallery.npz](models/gallery.npz)), and screened metrics ([metrics.json](models/metrics.json))
+- [static/samples/](static/samples/) — Bundled grayscale axial test slices (`0.png`–`3.png`) across all four classes (`Glioma`, `Meningioma`, `Pituitary`, `No tumor`)
+- [docs/images/](docs/images/) — Live-captured web UI demo screenshots and animated end-to-end walkthrough GIF
+- [requirements.txt](requirements.txt) & [requirements-train.txt](requirements-train.txt) — Minimal inference runtime dependencies and optional PyTorch/ONNX training dependencies
+
+---
+
+## 🚀 Run on Your Own Machine
+
+### Prerequisites
+
+- **OS:** Windows 10/11 *(for `Start.bat`)* or macOS / Linux *(manual Python setup)*
+- **Python:** Python 3.13 *(tested on Python 3.13.17)*
+- **Hardware:** Standard CPU only — no GPU, CUDA, API key, or internet access needed at runtime
+
+### 1. One-Click Launch on Windows (`Start.bat`)
+
+Pre-trained ONNX models, reference gallery, and test samples are included in the repository:
+
+1. Clone or download the repository.
+2. Double-click **[Start.bat](Start.bat)**.
+3. If `.venv` is absent and `uv` is installed, `Start.bat` automatically creates a Python 3.13 virtual environment, installs [requirements.txt](requirements.txt), and launches **`http://127.0.0.1:5050`**.
+4. Leave the console window open while using the app; press **`Ctrl+C`** there to stop cleanly.
+
+### 2. Clone & Manual Setup (PowerShell)
 
 ```powershell
+git clone https://github.com/Sagarsen2003/Brain-tumor-detection---analysis-web-system.git
+cd Brain-tumor-detection---analysis-web-system
+
 python -m venv .venv
-.venv\Scripts\python.exe -m pip install -r requirements.txt
-.venv\Scripts\python.exe app.py --open
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe app.py --open
 ```
 
-1. Select a sample, upload a single de-identified T1 brain MRI slice, or drop it into the viewer. Review the preview and click **Analyze** under Model results. The app waits for this click before sending the image to the local models. JPG and PNG are supported up to 8 MB and 12 megapixels. DICOM, NIfTI and multi-frame images are outside the supported format.
-2. Switch between **CNN** and **DCN**. Compare the original with the amber overlay. The location describes the mask centroid in the displayed image, independent of anatomical orientation. Area is the share of all pixels in this 2D frame, including background. It does not measure tumor volume.
-3. Open **Training reference** to inspect a different, labeled training image. Each model selects the closest normalized feature vector by cosine similarity among 64 reference images in its predicted class. The amber mark on the reference comes from the dataset mask.
-4. **Model comparison** shows both overlays for the current image, aggregate bar charts, training curves, per-class results and confusion matrices. Class agreement only compares the top labels. Both models can be wrong or draw different regions.
-5. **Recent searches** lists the last five successfully analyzed uploads in this tab, newest first. Samples and previews are excluded. Choose **View results** to restore a scan or **Compare** to see its two overlays and scores without running inference again. The test charts describe the screened dataset. **Clear scan** leaves the list intact. **Clear history** removes the list and any displayed result from it. Refreshing or closing the tab clears the history.
+*(Using `uv`? Run `uv venv --python 3.13 .venv` followed by `uv pip install --python .venv\Scripts\python.exe -r requirements.txt`.)*
 
-Uploads are handled in memory. The app binds to loopback only, does not save scans or send them to external services, and requests no browser caching. The server is designed for one local user. Do not expose it to a network.
+### 3. CLI Flags (`app.py`)
 
-## Training and evaluation
-
-Data comes from [BRISC 2025 on Kaggle](https://www.kaggle.com/datasets/briscdataset/brisc2025) by Fateh et al. See [BRISC dataset paper](https://doi.org/10.1038/s41597-026-06753-y) and the [authors' preprint](https://arxiv.org/abs/2506.14318). The bundled sample PNGs are grayscale versions of test images. The gallery contains downsampled training images, binary reference masks, source IDs and feature vectors. Check the dataset terms before redistribution. The original archive and training caches stay in the ignored data directory.
-
-For a clean reproduction, use Python 3.13, install requirements-train.txt and place the downloaded archive at `data/brisc.zip`. The original build used PyTorch 2.7.1 with CUDA 12.6. CPU training also works but takes longer. The commands below replace the current model files. Keep a backup before retraining.
+If port `5050` is already occupied, launch on a custom port:
 
 ```powershell
-.venv\Scripts\python.exe -m pip install -r requirements-train.txt
-.venv\Scripts\python.exe prepare.py
-.venv\Scripts\python.exe train.py
-.venv\Scripts\python.exe evaluate.py
-.venv\Scripts\python.exe -m unittest -v
+.\.venv\Scripts\python.exe app.py --port 5051 --open
 ```
 
-For a uv-created environment use `uv pip install -r requirements-train.txt` for the installation step. Restart the app after evaluation. Training checkpoints are in data. The web app only needs the exported ONNX files, metrics.json, gallery.npz and static resources.
+| Flag | Default | Description |
+| :--- | :---: | :--- |
+| `--open` | `false` | Automatically opens `http://127.0.0.1:<port>/` in your default web browser. |
+| `--port <int>` | `5050` | Binds the Waitress loopback HTTP server (`127.0.0.1`) to a custom port. |
 
-If training stops, resume the interrupted network with `.venv\Scripts\python.exe train.py --model DCN --resume` or substitute CNN. Use the original batch size and epoch count. New checkpoints include model, optimizer, schedule and training history. Run evaluation again after both exports finish.
+---
 
-### Method
+## 🖥️ Web App Workflow & Controls
 
-- The loader uses the provided train and test folders, processing train first. It removes repeated 128 × 128 grayscale input arrays within and across the splits. It pairs annotations by image ID and assigns empty masks to no-tumor examples.
-- A shared encoder feeds two heads. Global average pooling and a linear classifier predict glioma, meningioma, pituitary tumor or no tumor. The decoder uses skip connections and predicts a binary mask. CNN uses one convolution per block. DCN uses two convolutions per block and wider feature maps.
-- Both models use the same normalized inputs, geometric augmentation on paired images and masks, intensity jitter, AdamW and a one-cycle learning rate schedule. The loss combines classification cross entropy, binary cross entropy and soft Dice loss. The fixed final epoch is exported. RNG seeds are set, but GPU runs can vary.
-- Both networks ran for 25 epochs with a batch size of 64. The supplied DCN resumed after epoch 15 from saved weights with the learning-rate schedule advanced to the same point. The original checkpoint lacked AdamW state, so its optimizer moments restarted. This affects direct comparisons and exact reproduction. The curves use per-epoch training scores. The combination of segmentation and classification losses means that the loss is not a percentage.
-- Evaluation uses ONNX Runtime, argmax for classification and a fixed 0.5 sigmoid cutoff for segmentation. A no-tumor prediction does not hide a positive mask. Precision, recall and F1 are unweighted means across the four classes. Dice and IoU are averaged per tumor-labeled slice. The empty-mask rate is reported separately on no-tumor images. See [measured results](models/metrics.json).
-- The four examples are axial slices from the screened test set chosen by median annotated area within class, independently of predictions. The glioma sample demonstrates a disagreement between CNN and DCN.
+| Feature | How It Works |
+| :--- | :--- |
+| **Scan Input** | Select one of the 4 bundled axial BRISC samples (`Glioma`, `Meningioma`, `Pituitary`, `No tumor`), drag-and-drop a slice, or click **Upload MRI** (single-frame JPG/PNG, `≥ 64 px` per side, `≤ 8 MB`, `≤ 12 MP`). |
+| **Explicit Inference Trigger** | Preview dimensions update immediately on selection; clicking **Analyze** posts the raw image bytes to `/analyze` with `X-MRI-Request: 1` and runs both ONNX models in memory. |
+| **DCN ↔ CNN Switcher** | Toggle between **DCN** and **CNN** results. When the models disagree on top class (e.g., the bundled **Glioma** sample), NeuroLens flags **Classes differ**. Independent class vs. empty-mask conflicts show an uncertainty notice. |
+| **Original ↔ Overlay Viewer** | Compare the grayscale MRI against the amber predicted mask (`sigmoid ≥ 0.5`), inspect the 3×3 image-grid centroid (**Region on image**) and 2D pixel share (**Image area**), or expand to fullscreen. |
+| **Training Reference Modal** | Click **Training reference** to view the closest labeled BRISC 2025 training image in the predicted class by normalized bottleneck cosine similarity (overlay shows ground-truth dataset mask). |
+| **Model Comparison (`#comparison`)** | Inspect side-by-side overlays for the active scan, screened aggregate bars, 25-epoch training accuracy/loss SVG curves, per-class metrics, and interactive confusion matrices. |
+| **Recent Searches** | Retains up to **5** successfully analyzed user uploads in tab memory (`View results` or `Compare`); excludes samples and clears automatically on page reload or **Clear history**. |
 
-### Verify the results
+---
 
-The original evaluation contained near-duplicates of training images. The older scores of 95.41% and 98.77% over 894 slices are superseded. The revised evaluation keeps the original fitted models and screens the test inputs before computing any scores. The filter was developed after seeing the initial results. It does not establish patient independence.
+## 🧠 Model Architecture & Inference Pipeline
 
-`split_audit.py` compares 128 × 128 grayscale arrays using Pearson correlation in the original and horizontally flipped orientations. A correlation of at least 0.99 flags a possible duplicate. The supplied data had 460 mirrored matches and 2 direct matches with training images. Within the remaining test set, 35 redundant images were dropped in dataset order and both members of one conflicting pair were excluded. The 395 retained slices include 176 gliomas, 25 meningiomas, 57 pituitary tumors and 137 no-tumor examples. The small meningioma count makes that class particularly sensitive to individual errors.
+Every scan passes through a shared three-stage CPU pipeline (`imaging.py` → `networks.py` → `predict.py`):
 
-| Model | Correct | Accuracy | Macro F1 | Mean Dice | Mean IoU |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| CNN | 369 / 395 | 93.42% | 86.60% | 63.50% | 52.72% |
-| DCN | 385 / 395 | 97.47% | 94.14% | 67.04% | 56.47% |
+1. **Decoding & Normalization (`imaging.py`)**: Validates size, dimensions, and single-frame format; applies EXIF orientation; converts to 8-bit grayscale (`L`); clears metadata; resizes bilinearly to `128 × 128`; and scales pixels to `[-1.0, 1.0]`.
+2. **Multi-Task `ScanNet` Backbone (`networks.py`)**: A 5-stage strided convolutional encoder feeds two independent heads:
+   - **Classification Head**: Global average pooling over the bottleneck feature map (`e.mean((2, 3))`) → `Dropout(0.25)` → `Linear(e, 4)` predicting `Glioma`, `Meningioma`, `Pituitary`, and `No tumor`.
+   - **Segmentation Head**: 4-stage nearest-neighbor skip-connection decoder (`dec4`–`dec1`) → `1 × 1` convolution + `2×` bilinear upsampling producing a `128 × 128` lesion mask (`mask >= 0`, equivalent to `sigmoid ≥ 0.5`).
+3. **ONNX Inference & Reference Retrieval (`predict.py`, `app.py`)**: Both `CNN.onnx` and `DCN.onnx` run via `onnxruntime` (`CPUExecutionProvider`). L2-normalized bottleneck embeddings are matched via dot product against `64` saved training references per class (`256` total) in `models/gallery.npz`.
 
-With the local app running, the original BRISC archive and both prepared datasets present, run `.venv\Scripts\python.exe verify.py`. The audit sends only the dataset test JPEGs to the loopback server. It verifies dataset labels and mask inputs, model outputs, mask areas, locations, selected training references, class metrics, paired outcomes and overlap scores. It writes `reports/cases.csv` with one row per original test input. Filter the status column to `included` to reproduce the new comparison. Scores, areas, Dice, IoU and correlation use fractions. For no-tumor images, Dice and IoU are blank. Use `--port` to check a different local port.
+### Architecture Comparison (`ScanNet`)
 
-### Limits
+| Property | CNN (`ScanNet(deep=False)`) | DCN (`ScanNet(deep=True)`) |
+| :--- | :---: | :---: |
+| **Convolutions per Block (`depth`)** | `1` (`Conv2d → BatchNorm2d → ReLU`) | `2` (`(Conv2d → BatchNorm2d → ReLU) × 2`) |
+| **Stage Channel Widths** | `12 → 24 → 40 → 64 → 96` | `16 → 32 → 64 → 96 → 160` |
+| **Exported ONNX Size** | `~934 KB` ([models/CNN.onnx](models/CNN.onnx)) | `~4.05 MB` ([models/DCN.onnx](models/DCN.onnx)) |
+| **Training Schedule** | `25` epochs · batch `64` · `AdamW` + `OneCycleLR` | `25` epochs · batch `64` · `AdamW` + `OneCycleLR` *(resumed after epoch 15)* |
+| **Composite Objective** | `CrossEntropy(smooth=0.025) + 2·(1 - SoftDice) + 3·BCEWithLogits` | `CrossEntropy(smooth=0.025) + 2·(1 - SoftDice) + 3·BCEWithLogits` |
 
-The model cannot check that an upload is an MRI or detect unfamiliar scanners, sequences or conditions. Class scores are uncalibrated. Masks may miss lesions or include normal structures. Resizing can erase small details. The test split is image-based and no independent patient-level separation was verified. There is no external validation. Metrics describe this dataset only.
+---
 
-## Backup
+## 📊 Dataset Screening & Benchmark Results
 
-The portable ZIP contains the source, tests, fitted ONNX models, metrics, gallery and samples. It omits Python environments, cached packages, training checkpoints and the full public dataset. Keep a copy on another drive. No GitHub repository is required. Run `python backup.py` to refresh the ZIP after updating the project.
+Data originates from **[BRISC 2025 on Kaggle](https://www.kaggle.com/datasets/briscdataset/brisc2025)** by Fateh et al. ([Scientific Data paper](https://doi.org/10.1038/s41597-026-06753-y) · [arXiv preprint](https://arxiv.org/abs/2506.14318)).
+
+### Pre-Evaluation Leak Screening (`split_audit.py`)
+
+Before computing benchmarks, `split_audit.py` compares centered `128 × 128` grayscale test slices against both training slices and other test slices in **original** and **horizontally mirrored** orientations (`Pearson r ≥ 0.99`). This supersedes the earlier unscreened 894-slice figures (`95.41%` / `98.77%`):
+
+| Original Test Slices | Mirrored Training Matches | Direct Training Matches | Test Repeats | Label Conflicts | Screened Test Set Retained |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| `894` | `460` excluded | `2` excluded | `35` excluded | `2` excluded | **`395`** *(`176` Glioma · `25` Meningioma · `57` Pituitary · `137` No tumor)* |
+
+*(Note: Screening removes near-identical image arrays; independent patient-level separation is not verified by the dataset metadata.)*
+
+### Screened Model Performance (`395` Test Slices · `258` Tumor-Labeled)
+
+| Model | Correct | Accuracy | Macro Precision | Macro Recall | Macro F1 | Mean Dice | Mean IoU | Empty Mask (`No tumor`) | Missed Tumors | Zero-Overlap Masks |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **CNN** | `369 / 395` | `93.42%` | `85.71%` | `87.73%` | `86.60%` | `63.50%` | `52.72%` | `100.0%` | `9` | `24` |
+| **DCN** | **`385 / 395`** | **`97.47%`** | **`94.05%`** | **`94.29%`** | **`94.14%`** | **`67.04%`** | **`56.47%`** | `100.0%` | **`3`** | **`23`** |
+
+### Per-Class Breakdown & Paired Outcomes
+
+| Class | Test Count | CNN Precision / Recall / F1 | DCN Precision / Recall / F1 |
+| :--- | :---: | :---: | :---: |
+| **Glioma** | `176` | `99.4%` / `90.9%` / `95.0%` | `100.0%` / `97.2%` / `98.6%` |
+| **Meningioma** | `25` | `57.7%` / `60.0%` / `58.8%` | `83.3%` / `80.0%` / `81.6%` |
+| **Pituitary** | `57` | `91.9%` / `100.0%` / `95.8%` | `95.0%` / `100.0%` / `97.4%` |
+| **No tumor** | `137` | `93.8%` / `100.0%` / `96.8%` | `97.9%` / `100.0%` / `98.9%` |
+
+- **Paired Agreement (`395` slices):** Both correct on **`367`** · DCN only correct on **`18`** · CNN only correct on **`2`** · Both wrong on **`8`** (`4` predicting the same incorrect class).
+- The four bundled samples in [static/samples/](static/samples/) are median-area axial slices from the screened test set; **Glioma (`0.png`)** specifically showcases a case where **DCN** predicts `Glioma` while **CNN** predicts `Meningioma`.
+
+### Run Automated Tests & Live Audit
+
+```powershell
+# Run unit & web endpoint tests
+.\.venv\Scripts\python.exe -m unittest -v
+
+# Optional: Audit all 894 BRISC test JPEGs against the running local server (requires data/brisc.zip & prepared .npz files)
+.\.venv\Scripts\python.exe verify.py --port 5050
+```
+
+`verify.py` validates SHA-256 checksums, live `/analyze` outputs, mask alignment, areas, centroids, cosine references, confusion matrices, and writes per-slice results to `reports/cases.csv` (filter `status == included` to reproduce the `395`-slice comparison).
+
+---
+
+## 🏋️ Training Reproduction & Portable Backup
+
+### Retrain from BRISC 2025 Archive
+
+Place the Kaggle archive at `data/brisc.zip` (keep a backup of `models/` beforehand since retraining overwrites the exported ONNX files and metrics). The original build trained with PyTorch `2.7.1` + CUDA `12.6`; CPU training also works at reduced speed:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-train.txt
+.\.venv\Scripts\python.exe prepare.py
+.\.venv\Scripts\python.exe train.py
+.\.venv\Scripts\python.exe evaluate.py
+.\.venv\Scripts\python.exe -m unittest -v
+```
+
+*(For a `uv`-created `.venv`, replace the first command with `uv pip install --python .venv\Scripts\python.exe -r requirements-train.txt`.)*
+
+- **Resume interrupted training:**
+  ```powershell
+  .\.venv\Scripts\python.exe train.py --model DCN --resume
+  ```
+  *(Note: the supplied `DCN` model resumed after epoch 15 from legacy weights with the learning-rate schedule stepped forward and `AdamW` moments restarted.)*
+
+### Portable Backup (`backup.py`)
+
+Create and verify a clean, self-contained `Brain_Tumor_Detection_System.zip` containing source code, tests, ONNX weights, gallery, samples, and demo assets (excluding `.venv/`, `data/`, `uploads/`, and caches):
+
+```powershell
+.\.venv\Scripts\python.exe backup.py
+```
+
+---
+
+## 🔒 Privacy, Security & Limitations
+
+- **Zero External Network Calls:** Binds strictly to `127.0.0.1` (`TRUSTED_HOSTS=["localhost", "127.0.0.1"]`) and enforces `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, and a strict `Content-Security-Policy`.
+- **In-Memory Processing Only:** Uploaded images are never written to disk, EXIF metadata is cleared upon decoding, and tab history is wiped on refresh or tab close. Intended for single-user local execution — do not expose directly to a public network.
+- **Model Scope Limits:** NeuroLens cannot verify that an arbitrary upload is an MRI or detect out-of-distribution scanners/sequences (`DICOM` and `NIfTI` are outside supported formats). Class probabilities are uncalibrated softmax scores, `128 × 128` downsampling can lose small lesions, and the small `Meningioma` screened test count (`25` slices) makes that class sensitive to individual errors.

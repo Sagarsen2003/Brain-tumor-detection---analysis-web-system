@@ -11,6 +11,8 @@ FILES = [
     "templates/index.html", "static/app.js", "static/style.css", "static/favicon.svg",
     "models/metrics.json", "models/CNN.onnx", "models/DCN.onnx", "models/gallery.npz",
     *(f"static/samples/{i}.png" for i in range(4)),
+    "docs/images/demo_dcn_analysis.png", "docs/images/demo_cnn_analysis.png",
+    "docs/images/demo_model_comparison.png", "docs/images/demo_walkthrough.gif",
 ]
 
 
