@@ -1,0 +1,369 @@
+{
+  "train": 4962,
+  "test": 395,
+  "positive": 258,
+  "screening": {
+    "threshold": 0.99,
+    "original": 894,
+    "training_mirror": 460,
+    "included": 395,
+    "test_repeat": 35,
+    "training_match": 2,
+    "label_conflict": 2
+  },
+  "models": {
+    "CNN": {
+      "accuracy": 0.9341772151898734,
+      "precision": 0.8571057249730231,
+      "recall": 0.8772727272727272,
+      "f1": 0.8659928158490122,
+      "dice": 0.6349634098975379,
+      "iou": 0.5272297057358128,
+      "negative_empty": 1.0,
+      "missed": 9,
+      "zero_overlap": 24,
+      "matrix": [
+        [
+          160,
+          11,
+          4,
+          1
+        ],
+        [
+          1,
+          15,
+          1,
+          8
+        ],
+        [
+          0,
+          0,
+          57,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          137
+        ]
+      ],
+      "classes": [
+        {
+          "label": "Glioma",
+          "precision": 0.9937888198757764,
+          "recall": 0.9090909090909091,
+          "f1": 0.9495548961424333,
+          "count": 176
+        },
+        {
+          "label": "Meningioma",
+          "precision": 0.5769230769230769,
+          "recall": 0.6,
+          "f1": 0.5882352941176471,
+          "count": 25
+        },
+        {
+          "label": "Pituitary",
+          "precision": 0.9193548387096774,
+          "recall": 1.0,
+          "f1": 0.957983193277311,
+          "count": 57
+        },
+        {
+          "label": "No tumor",
+          "precision": 0.9383561643835616,
+          "recall": 1.0,
+          "f1": 0.9681978798586572,
+          "count": 137
+        }
+      ],
+      "sha256": "f5e6b9b18bb04e981ffb7770bf6ccf9b5af5320cc4d9d5bc67e06dfe09e3bfea",
+      "history": [
+        {
+          "accuracy": 0.56,
+          "loss": 4.134
+        },
+        {
+          "accuracy": 0.718,
+          "loss": 3.356
+        },
+        {
+          "accuracy": 0.762,
+          "loss": 2.569
+        },
+        {
+          "accuracy": 0.802,
+          "loss": 1.967
+        },
+        {
+          "accuracy": 0.836,
+          "loss": 1.68
+        },
+        {
+          "accuracy": 0.844,
+          "loss": 1.435
+        },
+        {
+          "accuracy": 0.854,
+          "loss": 1.205
+        },
+        {
+          "accuracy": 0.87,
+          "loss": 1.11
+        },
+        {
+          "accuracy": 0.879,
+          "loss": 1.059
+        },
+        {
+          "accuracy": 0.889,
+          "loss": 0.993
+        },
+        {
+          "accuracy": 0.904,
+          "loss": 0.937
+        },
+        {
+          "accuracy": 0.904,
+          "loss": 0.923
+        },
+        {
+          "accuracy": 0.914,
+          "loss": 0.857
+        },
+        {
+          "accuracy": 0.921,
+          "loss": 0.819
+        },
+        {
+          "accuracy": 0.919,
+          "loss": 0.836
+        },
+        {
+          "accuracy": 0.934,
+          "loss": 0.771
+        },
+        {
+          "accuracy": 0.935,
+          "loss": 0.759
+        },
+        {
+          "accuracy": 0.936,
+          "loss": 0.741
+        },
+        {
+          "accuracy": 0.941,
+          "loss": 0.719
+        },
+        {
+          "accuracy": 0.946,
+          "loss": 0.704
+        },
+        {
+          "accuracy": 0.95,
+          "loss": 0.686
+        },
+        {
+          "accuracy": 0.953,
+          "loss": 0.672
+        },
+        {
+          "accuracy": 0.948,
+          "loss": 0.679
+        },
+        {
+          "accuracy": 0.95,
+          "loss": 0.669
+        },
+        {
+          "accuracy": 0.953,
+          "loss": 0.658
+        }
+      ]
+    },
+    "DCN": {
+      "accuracy": 0.9746835443037974,
+      "precision": 0.9404761904761905,
+      "recall": 0.9428977272727272,
+      "f1": 0.9413614895398636,
+      "dice": 0.6704363825698859,
+      "iou": 0.5646776774004741,
+      "negative_empty": 1.0,
+      "missed": 3,
+      "zero_overlap": 23,
+      "matrix": [
+        [
+          171,
+          4,
+          1,
+          0
+        ],
+        [
+          0,
+          20,
+          2,
+          3
+        ],
+        [
+          0,
+          0,
+          57,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          137
+        ]
+      ],
+      "classes": [
+        {
+          "label": "Glioma",
+          "precision": 1.0,
+          "recall": 0.9715909090909091,
+          "f1": 0.9855907780979827,
+          "count": 176
+        },
+        {
+          "label": "Meningioma",
+          "precision": 0.8333333333333334,
+          "recall": 0.8,
+          "f1": 0.8163265306122449,
+          "count": 25
+        },
+        {
+          "label": "Pituitary",
+          "precision": 0.95,
+          "recall": 1.0,
+          "f1": 0.9743589743589743,
+          "count": 57
+        },
+        {
+          "label": "No tumor",
+          "precision": 0.9785714285714285,
+          "recall": 1.0,
+          "f1": 0.9891696750902527,
+          "count": 137
+        }
+      ],
+      "sha256": "68e34d3c805a4ef5a82bdefcf6243f18d805dc927de8aa65d887eb6eca3d5065",
+      "history": [
+        {
+          "accuracy": 0.639,
+          "loss": 4.555
+        },
+        {
+          "accuracy": 0.772,
+          "loss": 3.546
+        },
+        {
+          "accuracy": 0.818,
+          "loss": 2.658
+        },
+        {
+          "accuracy": 0.858,
+          "loss": 1.95
+        },
+        {
+          "accuracy": 0.903,
+          "loss": 1.56
+        },
+        {
+          "accuracy": 0.921,
+          "loss": 1.41
+        },
+        {
+          "accuracy": 0.928,
+          "loss": 1.323
+        },
+        {
+          "accuracy": 0.942,
+          "loss": 1.072
+        },
+        {
+          "accuracy": 0.93,
+          "loss": 0.926
+        },
+        {
+          "accuracy": 0.95,
+          "loss": 0.799
+        },
+        {
+          "accuracy": 0.936,
+          "loss": 0.873
+        },
+        {
+          "accuracy": 0.96,
+          "loss": 0.737
+        },
+        {
+          "accuracy": 0.966,
+          "loss": 0.693
+        },
+        {
+          "accuracy": 0.966,
+          "loss": 0.711
+        },
+        {
+          "accuracy": 0.982,
+          "loss": 0.616
+        },
+        {
+          "loss": 0.6530068461715286,
+          "accuracy": 0.9689641273679968
+        },
+        {
+          "loss": 0.602703938605275,
+          "accuracy": 0.979242241031842
+        },
+        {
+          "loss": 0.5819940532421403,
+          "accuracy": 0.9856912535268038
+        },
+        {
+          "loss": 0.5502280220299275,
+          "accuracy": 0.988311164852882
+        },
+        {
+          "loss": 0.5424657573338624,
+          "accuracy": 0.9915356711003628
+        },
+        {
+          "loss": 0.526120439165785,
+          "accuracy": 0.9917372027408303
+        },
+        {
+          "loss": 0.5192367264648831,
+          "accuracy": 0.9925433293027005
+        },
+        {
+          "loss": 0.5083252346741485,
+          "accuracy": 0.9931479242241031
+        },
+        {
+          "loss": 0.49850868554136435,
+          "accuracy": 0.994155582426441
+        },
+        {
+          "loss": 0.4972427657226169,
+          "accuracy": 0.9959693671906489
+        }
+      ]
+    }
+  },
+  "paired": {
+    "both_correct": 367,
+    "cnn_only": 2,
+    "dcn_only": 18,
+    "both_wrong": 8,
+    "same_error": 4
+  },
+  "samples": [
+    "brisc2025_test_00071_gl_ax_t1",
+    "brisc2025_test_00296_me_ax_t1",
+    "brisc2025_test_00745_pi_ax_t1",
+    "brisc2025_test_00587_no_ax_t1"
+  ]
+}

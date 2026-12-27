@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeuroLens · Brain tumor detection</title>
+<link rel="icon" type="image/svg+xml" href="/static/favicon.svg?v=brain">
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="scan" viewBox="0 0 24 24"><path d="M3 8V4a1 1 0 0 1 1-1h4m8 0h4a1 1 0 0 1 1 1v4M3 16v4a1 1 0 0 0 1 1h4m8 0h4a1 1 0 0 0 1-1v-4"/><circle cx="12" cy="12" r="5"/><path d="M2 12h20"/></symbol>
+ <symbol id="chart" viewBox="0 0 24 24"><path d="M3 3v18h18M8 16v-5m5 5V5m5 11V9"/></symbol>
+ <symbol id="up" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></symbol>
+ <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5zM9 12l2 2 4-5"/></symbol>
+ <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></symbol>
+ <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+</svg>
+{% macro icon(id) -%}<svg class="icon" aria-hidden="true"><use href="#{{id}}"/></svg>{%- endmacro %}
+<header><div class="wrap top">
+ <div class="logo"><span aria-hidden="true"></span>NeuroLens</div>
+ <nav><a href="#analysis">{{icon('scan')}} MRI analysis</a><a href="#comparison">{{icon('chart')}} Model comparison</a></nav>
+ <div class="tools"><span>{{icon('shield')}} Local only</span><button id="guide">{{icon('info')}} Guide</button></div>
+</div></header>
+<main class="wrap">
+<div id="analysis">
+ <div class="intro">
+  <div><h1>Brain tumor detection</h1><p>Compare CNN and DCN predictions on a single T1 brain MRI slice.</p></div>
+  <div class="actions"><button id="clear" hidden>Clear scan</button>
+   <button id="upload" class="primary">{{icon('up')}} Upload MRI</button><input hidden type="file" accept=".png,.jpg,.jpeg,image/png,image/jpeg" id="file"></div>
+ </div>
+ <p id="error" role="alert" hidden></p>
+ <div class="grid">
+  <section class="left">
+   <div id="viewer" class="viewer">
+    <div class="viewerHeader">
+     <span id="source">MRI viewer</span>
+     <div class="switch dark"><button id="raw">Original</button><button id="overlay" aria-pressed="true">Overlay</button></div>
+    </div>
+    <div id="stage">
+     <div class="frame" hidden><img id="image" alt="Grayscale MRI input"><img id="mask" alt="Predicted region"></div>
+     <div class="drop" hidden>{{icon('up')}}<strong>Drop your MRI here</strong><p>Single T1 slice · JPG or PNG · Up to 8 MB</p><button id="browse">Browse files</button></div>
+     <div class="working" role="status" hidden>Running both models…</div>
+    </div>
+    <div class="viewerFooter"><span id="legend"><i></i> Predicted region</span>
+     <span id="dimensions"></span><button id="full" title="Expand viewer" aria-label="Expand viewer">{{icon('expand')}}</button></div>
+   </div>
+   <div class="samples"><strong>Try a sample</strong>
+   {% for label in labels %}<button data-id="{{loop.index0}}" title="Load {{label}} sample"><img src="/static/samples/{{loop.index0}}.png" alt="">{{label}}</button>{% endfor %}</div>
+  </section>
+  <section class="panel" id="results">
+   <div class="row"><h2>Model results</h2><div class="switch" id="models"><button aria-pressed="true">DCN</button><button>CNN</button></div></div>
+   <div id="empty" hidden></div>
+   <div id="output" hidden>
+    <div class="verdict"><div><small>Top prediction</small><h3 id="label"></h3></div><span id="agreement"></span></div>
+    <div id="scores">{% for label in labels %}<div class="score"><span>{{label}}</span><div class="track"><i></i></div><b></b></div>{% endfor %}</div>
+    <div class="region">
+     <div><small>Region on image</small><strong id="location"></strong></div>
+     <div><small>Image area</small><strong id="area"></strong></div>
+    </div>
+    <p id="conflict" hidden>Class and mask disagree. Treat this result as uncertain.</p>
+    <button id="example"><img id="ref" alt="Labeled example from the training set"><span><strong>Training reference</strong><span id="caption"></span></span>{{icon('expand')}}</button>
+    <a href="#comparison" class="more">Compare model results {{icon('arrow')}}</a>
+   </div>
+  </section>
+ </div>
+</div>
+<div id="comparison" data-screened="true" hidden>
+ <div class="intro"><div><h1>Model comparison</h1><p>Both networks were trained on {{ "{:,}".format(report.train) }} BRISC images and evaluated on the same {{ "{:,}".format(report.test) }} test images.</p></div>
+ <a href="#analysis" class="primary">{{icon('scan')}} MRI analysis</a></div>
+ <section class="panel current" hidden><h2>Current scan</h2><div id="pair"></div></section>
+ <section class="panel performance">
+  <div class="row"><h2>Screened test results</h2><div class="key"><span>CNN</span><span>DCN</span></div></div>
+  {% set s = report.screening %}
+  <p>Of {{s.original}} test slices, we excluded {{s.training_mirror + s.training_match}} close matches to training images, including {{s.training_mirror}} mirrored matches, plus {{s.test_repeat}} repeats and {{s.label_conflict}} conflicting labels. Patient separation is unverified.</p>
+  <div class="bars">
+  {% for key,label in [('accuracy','Accuracy'),('precision','Precision'),('recall','Recall'),('f1','F1 score'),('dice','Dice'),('iou','IoU')] %}
+   <div><strong>{{label}}</strong>
+   {% for name,r in report.models.items() %}
+   <div class="bar"><div class="track"><i class="{{name}}" style="width:{{100*r[key]}}%"></i></div><b>{{"%.1f"|format(100*r[key])}}%</b></div>
+   {% endfor %}</div>
+  {% endfor %}
+  </div>
+  <p>Precision, recall and F1 are macro averages across four classes. Dice and IoU measure mask overlap on the {{report.positive}} tumor-labeled slices. Higher scores indicate closer agreement with the dataset labels.</p>
+  {% set p = report.paired %}
+  <h4>How the predictions compare</h4>
+  <p>Both networks classified {{p.both_correct}} slices correctly. Only CNN was correct on {{p.cnn_only}}, and only DCN was correct on {{p.dcn_only}}. Both were wrong on {{p.both_wrong}}, including {{p.same_error}} where they predicted the same incorrect class.</p>
+ </section>
+ {% if report.models.CNN.history and report.models.DCN.history %}
+ <section class="panel performance">
+  <div class="row"><h2>Training curves</h2><div class="key"><span>CNN</span><span>DCN</span></div></div>
+  <div class="curves">
+  {% set epochs = [report.models.CNN.history|length,report.models.DCN.history|length,2]|max %}
+  {% set ceiling = ((report.models.CNN.history+report.models.DCN.history)|map(attribute="loss")|max)|round(0,'ceil')|int %}
+  {% for field,title,limit in [('accuracy','Training accuracy',1),('loss','Combined loss',ceiling)] %}
+   <div><h4>{{title}}</h4>
+    <svg viewBox="0 0 440 200" role="img" aria-label="{{title}} by epoch for CNN and DCN">
+     {% for i in range(5) %}
+     <path d="M48 {{15+i*38}}H424" stroke="#e2e6f0"/>
+     <text x="40" y="{{19+i*38}}" text-anchor="end">{{(100-25*i) ~ '%' if field=='accuracy' else '%g'|format(limit*(1-i/4))}}</text>
+     {% endfor %}
+     {% for n,m in report.models.items() %}
+      <polyline class="{{n}}" points="{% for row in m.history %}{{48+376*loop.index0/(epochs-1)}},{{167-152*row[field]/limit}} {% endfor %}"/>
+      {% for row in m.history %}<circle class="{{n}}" cx="{{48+376*loop.index0/(epochs-1)}}" cy="{{167-152*row[field]/limit}}" r="3"><title>{{n}} · Epoch {{loop.index}} · {{'%.3f'|format(row[field])}}</title></circle>{% endfor %}
+     {% endfor %}
+     <text x="48" y="191">1</text><text x="236" y="191" text-anchor="middle">Epoch</text><text x="424" y="191" text-anchor="end">{{epochs}}</text>
+    </svg></div>
+  {% endfor %}
+  </div>
+  <p>These curves show learning on augmented training images. Use the test results above to compare performance on unseen images.</p>
+ </section>
+ {% endif %}
+ <div class="tables">
+ {% for name,r in report.models.items() %}
+ <section class="panel">
+  <h2>{{name}}</h2><p>{{'Deep convolutional network' if name=='DCN' else 'Convolutional neural network'}}</p>
+  <table><thead><tr><th>Class</th><th>Count</th><th>Precision</th><th>Recall</th><th>F1</th></tr></thead>
+  <tbody>{% for c in r.classes %}<tr><th>{{c.label}}</th><td>{{c.count}}</td>{% for key in ['precision','recall','f1'] %}<td>{{"%.1f"|format(c[key]*100)}}%</td>{% endfor %}</tr>{% endfor %}</tbody></table>
+  <h4>Confusion matrix</h4><p>Rows show actual classes, columns show predictions.</p>
+  <table class="matrix"><thead><tr><th>Actual ↓</th><th>Glioma</th><th>Mening.</th><th>Pituit.</th><th>None</th></tr></thead><tbody>
+   {% for row in r.matrix %}<tr><th>{{labels[loop.index0]}}</th>
+    {% for cell in row %}<td style="background:rgba(89,84,230,{{0.03+0.30*cell/(row|sum)}})">{{cell}}</td>{% endfor %}
+   </tr>{% endfor %}
+  </tbody></table>
+  <p>Of {{report.positive}} tumor-labeled slices, {{name}} classified {{r.missed}} as “No tumor”. Its predicted mask had no overlap with the annotation on {{r.zero_overlap}} slices.</p>
+  <p>The model returned an empty mask on {{"%.1f"|format(r.negative_empty*100)}}% of the no-tumor test images.</p>
+ </section>
+ {% endfor %}
+ </div>
+</div>
+<footer>{{icon('info')}}<span>For educational use only. Predictions can be wrong and must not guide medical decisions.</span></footer>
+</main>
+<dialog id="help"><button class="close" aria-label="Close">×</button><h2>Using NeuroLens</h2>
+<p>Drop a de-identified T1 brain MRI slice into the viewer or choose Upload MRI. Preview the image, then click Analyze to run both models. Use a single JPG or PNG up to 8 MB. The app cannot verify that an image is an MRI.</p>
+<p>Switch between DCN and CNN to see each prediction. The amber overlay shows pixels with a mask score of at least 0.5. Location is the center of those pixels as viewed on screen. Area is a fraction of the entire 2D image.</p>
+<p>Class scores are relative model outputs. They do not measure clinical risk. The mask and class may disagree. A “No tumor” result cannot rule out disease.</p>
+<p>The training reference is a separate labeled image selected by feature similarity within the predicted class. Samples are from the BRISC test set.</p>
+<p>Recent searches keeps the last five analyzed uploads in this tab. Clear scan resets the viewer. Clear history removes recent uploads and closes a displayed result from that list. Refreshing the page clears both.</p></dialog>
+<dialog id="reference"><button class="close" aria-label="Close">×</button><h2>Training reference</h2><img alt="Training MRI with dataset annotation"><p></p></dialog>
+</body></html>
