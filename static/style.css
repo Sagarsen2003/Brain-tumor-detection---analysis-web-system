@@ -93,7 +93,11 @@ small{display:block;font-size:13px;color:var(--muted);margin-bottom:3px}
 #example .icon{margin-left:auto;margin-right:6px;color:var(--muted)}
 .more{display:flex;color:var(--accent);margin:20px 0 0}
 .more:hover{text-decoration:underline}
-footer{gap:8px;font-size:13px;color:var(--muted);margin:24px 0 30px}
+footer{justify-content:space-between;flex-wrap:wrap;gap:12px 20px;font-size:13px;color:var(--muted);margin:24px 0 30px}
+.disclaimer{display:inline-flex;align-items:center;gap:8px}
+.credit{font-size:13px;color:var(--muted);gap:7px;transition:color .15s}
+.credit:hover{color:var(--accent)}
+.github{fill:currentColor;stroke:none;width:16px;height:16px}
 dialog{width:min(490px,94vw);color:var(--ink)}
 dialog::backdrop{background:#121d3680}
 dialog p{font-size:14px;margin-top:14px}
@@ -137,7 +141,7 @@ h4{margin-top:24px}
  .actions{flex-direction:row-reverse;justify-content:flex-end}.tools span{display:flex}
  .panel{padding:16px}.viewerHeader,.viewerFooter{padding:13px}.viewerFooter{font-size:12px}
  .bars{grid-template-columns:1fr;gap:12px}table{font-size:12px}th,td{padding:9px 2px}
- #pair>div{gap:10px}.primary{padding:10px 14px}footer{align-items:flex-start}.key{gap:10px}
+ #pair>div{gap:10px}.primary{padding:10px 14px}footer{flex-direction:column;align-items:flex-start}.disclaimer{align-items:flex-start}.key{gap:10px}
 }
 @media(max-width:390px){.tools span{display:none}.samples button{font-size:10px}.panel{padding:12px}.logo span{width:30px;height:30px}.score span{width:80px}.switch button{padding:6px 8px}}
 #recent{white-space:nowrap;gap:6px}
