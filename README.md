@@ -2,16 +2,17 @@
 
 # <img src="static/favicon.svg" width="32" height="32" alt="NeuroLens icon"> NeuroLens — Brain Tumor Detection & Analysis Web System
 
-**CPU-Only Multi-Task MRI Classification & Tumor Segmentation Web App Comparing CNN and DCN Models Locally**
+**CPU-Only Multi-Task MRI Classification & Tumor Segmentation Web App Comparing CNN and DCN Models**
 
-Built with **Python 3.13**, **Flask**, **Waitress**, **ONNX Runtime**, **PyTorch**, **NumPy**, and **Pillow** — compares a shallow Convolutional Neural Network (**CNN**) and a Deep Convolutional Network (**DCN**) side-by-side on single T1 brain MRI slices, producing four-class probability scores, independent amber segmentation overlays, cosine-similarity training references, and screened benchmark analytics on local loopback (`127.0.0.1`) with zero cloud uploads or external APIs.
+Built with **Python 3.13**, **Flask**, **Waitress**, **ONNX Runtime**, **PyTorch**, **NumPy**, and **Pillow** — compares a shallow Convolutional Neural Network (**CNN**) and a Deep Convolutional Network (**DCN**) side-by-side on single T1 brain MRI slices, producing four-class probability scores, independent amber segmentation overlays, cosine-similarity training references, and screened benchmark analytics locally (`127.0.0.1`) or hosted on **Vercel** with zero external API keys or scan persistence.
 
 ![Python](https://img.shields.io/badge/Python-3.13-FF9900?style=for-the-badge&logo=python&logoColor=white)
 ![Web Framework](https://img.shields.io/badge/Web%20App-Flask%20%2B%20Waitress-00A8E8?style=for-the-badge&logo=flask&logoColor=white)
 ![Inference](https://img.shields.io/badge/Inference-ONNX%20Runtime%20CPU-3B82F6?style=for-the-badge&logo=onnx&logoColor=white)
 ![Dataset](https://img.shields.io/badge/Dataset-BRISC%202025-00B37E?style=for-the-badge)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://neurolens-brain-tumor-detection.vercel.app)
 
-Developed by [Sagar Sengupta](https://github.com/Sagarsen2003)
+**Live App:** [neurolens-brain-tumor-detection.vercel.app](https://neurolens-brain-tumor-detection.vercel.app) · Developed by [Sagar Sengupta](https://github.com/Sagarsen2003)
 
 </div>
 
@@ -22,7 +23,7 @@ Developed by [Sagar Sengupta](https://github.com/Sagarsen2003)
 
 ## 📸 Live Web App Demos
 
-*Captured directly from the live `app.py` → `ONNX Runtime` → NeuroLens Web UI pipeline running locally on CPU (`127.0.0.1:5050`).*
+*Captured directly from the live `app.py` → `ONNX Runtime` → NeuroLens Web UI pipeline — [open live Vercel deployment](https://neurolens-brain-tumor-detection.vercel.app) or run locally on CPU (`127.0.0.1:5050`).*
 
 | DCN Analysis: Glioma (`85.9%` · Overlay) | CNN Disagreement: Meningioma (`55.6%`) | Model Comparison Dashboard (`Screened`) |
 | :---: | :---: | :---: |
@@ -42,7 +43,8 @@ Developed by [Sagar Sengupta](https://github.com/Sagarsen2003)
 
 ## 📁 Project Structure
 
-- [app.py](app.py) — Loopback-only (`127.0.0.1`) Flask + Waitress web server handling in-memory image decoding, `/analyze` dual-model CPU inference, CSP/`no-store` security headers, duplicate-listener detection, and CLI launch options (`--open`, `--port`)
+- [app.py](app.py) — Flask + Waitress web server (loopback-only `127.0.0.1` locally and top-level WSGI `app` entrypoint on Vercel) handling in-memory image decoding, `/analyze` dual-model CPU inference, CSP/`no-store` security headers, duplicate-listener detection, and CLI launch options (`--open`, `--port`)
+- [vercel.json](vercel.json) & [.python-version](.python-version) — Vercel Python `3.13` runtime pin and Flask function configuration (`maxDuration: 60`, excluding training/test/docs artifacts from the serverless bundle)
 - [imaging.py](imaging.py) — Shared `128 × 128` MRI preprocessing pipeline enforcing `8 MB` / `12 MP` / `64 px` limits, single-frame JPG/PNG decoding, EXIF orientation transpose + metadata stripping, and `[-1, 1]` float32 normalization
 - [predict.py](predict.py) — CPU-only `onnxruntime.InferenceSession` loader (`CPUExecutionProvider`, 3 intra-op threads) computing softmax class scores, `0.5` sigmoid (`mask >= 0`) binary masks, and L2-normalized feature embeddings
 - [networks.py](networks.py) — Multi-task PyTorch `ScanNet` architecture defining shallow **CNN** and deep **DCN** encoder-decoder networks along with the composite cross-entropy + soft Dice + BCE objective
@@ -59,6 +61,18 @@ Developed by [Sagar Sengupta](https://github.com/Sagarsen2003)
 - [static/samples/](static/samples/) — Bundled grayscale axial test slices (`0.png`–`3.png`) across all four classes (`Glioma`, `Meningioma`, `Pituitary`, `No tumor`)
 - [docs/images/](docs/images/) — Live-captured web UI demo screenshots and animated end-to-end walkthrough GIF
 - [requirements.txt](requirements.txt) & [requirements-train.txt](requirements-train.txt) — Minimal inference runtime dependencies and optional PyTorch/ONNX training dependencies
+
+---
+
+## ☁️ Hosted & Local Deployment
+
+### Live Deployment on Vercel
+
+NeuroLens is deployed on Vercel's Python `3.13` runtime using [vercel.json](vercel.json) and [.python-version](.python-version):
+
+- **Production URL:** [https://neurolens-brain-tumor-detection.vercel.app](https://neurolens-brain-tumor-detection.vercel.app)
+- **Runtime:** Flask WSGI (`app.py`) + ONNX Runtime CPU (`Fluid Compute`, `maxDuration: 60s`)
+- **Upload Note:** Hosted Vercel Functions cap request bodies at `4.5 MB` (vs. `8 MB` when running locally). *(If Vercel Deployment Protection is enabled on `.vercel.app` team defaults, sign into Vercel or adjust Project Settings → Deployment Protection for public access.)*
 
 ---
 
@@ -225,6 +239,6 @@ Create and verify a clean, self-contained `Brain_Tumor_Detection_System.zip` con
 
 ## 🔒 Privacy, Security & Limitations
 
-- **Zero External Network Calls:** Binds strictly to `127.0.0.1` (`TRUSTED_HOSTS=["localhost", "127.0.0.1"]`) and enforces `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, and a strict `Content-Security-Policy`.
-- **In-Memory Processing Only:** Uploaded images are never written to disk, EXIF metadata is cleared upon decoding, and tab history is wiped on refresh or tab close. Intended for single-user local execution — do not expose directly to a public network.
+- **Network & Storage Isolation:** Locally, the server binds strictly to `127.0.0.1` (`TRUSTED_HOSTS=["localhost", "127.0.0.1"]`). Both locally and on Vercel, responses enforce `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, and a strict `Content-Security-Policy`.
+- **In-Memory Processing Only:** Uploaded images are never written to disk, EXIF metadata is cleared upon decoding, and tab history is wiped on refresh or tab close. When running locally, keep it on loopback — do not expose the local dev server directly to a public network.
 - **Model Scope Limits:** NeuroLens cannot verify that an arbitrary upload is an MRI or detect out-of-distribution scanners/sequences (`DICOM` and `NIfTI` are outside supported formats). Class probabilities are uncalibrated softmax scores, `128 × 128` downsampling can lose small lesions, and the small `Meningioma` screened test count (`25` slices) makes that class sensitive to individual errors.
