@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🧠 NeuroLens — Brain Tumor Detection & Analysis Web System
+# <img src="static/favicon.svg" width="32" height="32" alt="NeuroLens icon"> NeuroLens — Brain Tumor Detection & Analysis Web System
 
 **CPU-Only Multi-Task MRI Classification & Tumor Segmentation Web App Comparing CNN and DCN Models Locally**
 
